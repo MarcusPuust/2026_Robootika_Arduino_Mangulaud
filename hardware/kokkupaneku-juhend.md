@@ -1,6 +1,6 @@
 # Arduino Mängulaud – kokkupanekujuhend
 
-**Staatus:** füüsilise prototüübi kokkupaneku ja katsetamise juhend. Ühendused põhinevad meeskonna Notioni skeemidel ning Arduino Mängulaud **v1.2** koodi viiguseadistustel. Üksikkomponente on katsetatud, kuid kogu mängulauda v1.2 programmiga ei ole siinse juhendi koostamise ajaks kinnitatud täielikult testituks.
+**Staatus:** füüsiline prototüüp on selle juhendi järgi kokku pandud ja testitud. Põhiprogramm `src/Arduino_Mangulaud_v1_3_1.ino` töötab päris mängulaual kõigi kolme mängurežiimiga.
 
 ## Skeemid
 
@@ -9,121 +9,142 @@
 - [Komponentide paigutus korpuses](korpuse-paigutus.png)
 - [Komponentide loetelu](komponentide-loetelu.md)
 
-Need skeemid kirjeldavad **planeeritud lahendust**, mitte elektriliselt lõplikult kontrollitud seadme mõõdistusi. Eriti vajavad kinnitamist MOSFET-ide viigustus, KY-006 mooduli kontaktid ning 12 V LED-moodulite voolupiiramine.
-
 ## 1. Korpuse ja breadboard'i paigutus
 
 - Korpus ja kaas: ligikaudu **210 × 230 mm**, 3D-prinditud.
-- Ülemine vasak nupp: **kollane (1)**; ülemine parem: **roheline (2)**; alumine vasak: **sinine (3)**; alumine parem: **punane (4)**.
-- Breadboard (55 × 83 mm) asub korpuse keskosas Arduino kõrval; **rida 1 on tagaseina**, rida 30 esiseina pool.
-- Vasakpoolsed toiterööpad on **5 V ja GND** (Arduino pool); parempoolsed **GND ja 12 V** (LCD pool).
-- Kontrolli multimeetriga, kas breadboard'i rööpad on kogu pikkuses ühendatud. Katkestatud rööbaste korral lisa vajalikud ühendussillad.
+- Nupud: ülemine vasak **kollane (1)**, ülemine parem **roheline (2)**, alumine vasak **sinine (3)**, alumine parem **punane (4)**.
+- Arduino Uno R3 on korpuse vasakus servas, USB- ja DC-pesa vasaku seina poole. Kinnitus 4 × M3×12 kruviga.
+- Breadboard (55 × 83 mm, 30 rida) asub Arduino kõrval korpuse keskel. **Rida 1 on tagaseina** (helimooduli) pool, rida 30 esiseina pool.
+- Rööpad:
+
+| Pool | + rööbas | − rööbas |
+|---|---|---|
+| Vasak (Arduino pool) | välimine → **5 V** | sisemine → **GND** |
+| Parem (LCD pool) | sisemine → **VIN** | välimine → **GND** |
+
+Kahte + rööbast ei tohi omavahel ühendada. Rööbaste puhul on rea number ainult soovituslik, sest kogu rööbas on üks ühendus.
 
 ## 2. Arduino Uno R3 viigijaotus
 
-| Komponent | Arduino viik | Ühendus või märkus |
-|---|---|---|
-| Arcade-nupp 1, kollane | D2 | Lüliti NO; lüliti COM → GND |
-| Arcade-nupp 2, roheline | D3 | Lüliti NO; lüliti COM → GND |
-| Arcade-nupp 3, sinine | D4 | Lüliti NO; lüliti COM → GND |
-| Arcade-nupp 4, punane | D5 | Lüliti NO; lüliti COM → GND |
-| LED-juhtimine 1–4 | D6, D7, D8, D9 | MOSFET-i Gate'i kaudu, **mitte otse 12 V LED-ile** |
-| KY-006 helimooduli signaal | D10 | Kontaktide tegelik tähendus tuleb kinnitada |
-| KY-040 CLK | D12 | Pöördkooderi kanal |
-| KY-040 DT | D11 | Pöördkooderi kanal |
-| KY-040 SW | A1 | Vajutus, `INPUT_PULLUP` |
-| LCD 20×4 SDA | A4 / SDA | I²C andmed |
-| LCD 20×4 SCL | A5 / SCL | I²C kell |
-| LCD VCC / GND | 5 V / GND | Ekraani toide |
+| Arduino viik | Ühendus |
+|---|---|
+| D2 / D3 / D4 / D5 | Nupp 1 / 2 / 3 / 4 lüliti NO (`INPUT_PULLUP`) |
+| D6 / D7 / D8 / D9 | 120 Ω kaudu MOSFET-i G (Nupp 1 / 2 / 3 / 4 LED) |
+| D10 | KY-006 S |
+| D11 | KY-040 DT |
+| D12 | KY-040 CLK |
+| A1 | KY-040 SW |
+| SDA (A4) / SCL (A5) | LCD SDA / SCL |
+| 5V | vasak + rööbas |
+| GND | vasak − rööbas |
+| VIN | parem + rööbas |
+| DC-pesa | 9 V / 1,9 A adapter (+ keskel) |
+| Vabad | D13, A0, A2, A3 |
 
-**Kood:** `src/` kaustas peab olema sama viigijaotusega terviklik programm. Praegu on viitevormiks *Arduino Mängulaud v1.2* (LCD 20×4, aadress 0x27, KY-040 CLK D12 ja DT D11).
+## 3. Kokkupaneku tööjärjekord
 
-## 3. Enne pingestamist
+Ühenda juhtmed siis, kui USB ja adapter on lahti. Pärast iga sammu tee test.
 
-1. Ühenda välised toiteallikad lahti. Kontrolli, et 5 V, GND ja 12 V rööpad ei oleks omavahel lühises.
-2. Tuvasta iga kasutatud MOSFET-i **täpne mudel ja tootja viigustus**. 2N7000 ja BS170 Drain'i / Source'i asetus võib olla erinev. Ära eelda, et sama füüsiline jalgade asend sobib mõlemale.
-3. Selgita välja, kas 12 V arcade-nuppude LED-id on 12 V tööks juba voolupiiratud ning milline on nende nimivool.
-4. Kontrolli KY-006 mooduli viigustust füüsilise plaadi põhjal. Notioni skeemis on `S → GND`, keskmine `→ 5 V`, `− → D10`, mis erineb tavapärastest KY-006 tähistustest. **Ära kasuta neid ühendusi kinnitamata.**
-5. Kontrolli 12 V adapteri polaarsust (+ keskel), nimivoolu ja pistiku sobivust. Ära eelda USB-toitel 12 V olemasolu VIN-il.
+### Samm 1. Toide breadboard'ile
 
-## 4. Kokkupaneku tööjärjekord
+1. Arduino **5V** → vasak **+** rööbas (välimine)
+2. Arduino **GND** (POWER poolelt) → vasak **−** rööbas (sisemine)
+3. **GND sild:** vasak **−** rööbas ↔ parem **−** rööbas (välimine)
+4. Arduino **VIN** → parem **+** rööbas (sisemine), juhe käib ümber breadboard'i esiotsa
 
-### Samm 1. Ühised toiterööpad
-
-Planeeritud paigutuse järgi läheb Arduino **5V → vasak 5 V rööbas**, **GND → vasak GND rööbas** ning ühine GND ühendatakse sillaga parema GND-rööpaga. Parempoolne 12 V rööbas on planeeritud saama toidet Arduino **VIN**-ühendusest juhul, kui Arduino DC-pessa on ühendatud sobiv väline adapter.
-
-**Esialgsed 5 V loogikatestid:** kasuta USB-toidet ja ära eelda 12 V LED-valgustuse töötamist. 12 V ahela pingestamine jäta hilisemasse etappi.
+Test: ühenda USB, Arduino ON-tuli peab põlema.
 
 ### Samm 2. LCD 20×4 I²C
 
-- `VCC → 5 V`, `GND → GND`, `SDA → A4 / SDA`, `SCL → A5 / SCL`.
-- v1.2 koodis on LCD seadistus **20 veergu, 4 rida, I²C aadress 0x27**.
-- Test: LCD näitab menüüteksti; kui ekraan on tühi, kontrolli aadressi, kontrastsust ja ühendusi.
+| LCD viik | → Kuhu |
+|---|---|
+| GND | vasak − rööbas |
+| VCC | vasak + rööbas |
+| SDA | Arduino SDA (AREF kõrval) või A4 |
+| SCL | Arduino SCL või A5 |
+
+LCD: 20 veergu, 4 rida, I²C aadress **0x27**, teek LiquidCrystal_I2C (Frank de Brabander). I²C mooduli taustvalgustuse jumper peab olema peal.
+
+Test: ekraanile tuleb tekst. Kui taust põleb, aga teksti pole, keera I²C mooduli kontrastsuse potentsiomeetrit.
 
 ### Samm 3. KY-040 pöördkooder
 
-- `+ → 5 V`, `GND → GND`, `CLK → D12`, `DT → D11`, `SW → A1`.
-- Test: keeramine muudab menüüvalikut; lühike vajutus kinnitab ja pikk (~2 s) käivitab vastava tagasimineku/taaskäivituse funktsiooni.
+| KY-040 viik | → Kuhu |
+|---|---|
+| GND | vasak − rööbas |
+| + | vasak + rööbas |
+| SW | A1 |
+| DT | D11 |
+| CLK | D12 |
+
+Test: keeramine muudab väärtust, vajutus registreeritakse. v1.3.1 programmis: üks vajutus kinnitab, kaks kiiret vajutust (400 ms) = samm tagasi / peamenüü.
 
 ### Samm 4. KY-006 helimoodul
 
-- v1.2 programm kasutab heli juhtimiseks **D10**.
-- Notioni ühenduses on sildid väidetavalt vahetuses: `S → GND`, keskmine `→ 5 V`, `− → D10`. **See on kontrollimist vajav märkus, mitte kinnitatud ühendamisjuhis.**
-- Testi moodulit alles siis, kui selle tegelikud toite-, maa- ja signaalikontaktid on kinnitatud; seejärel kontrolli retroheliefekte.
+| Mooduli viik | → Kuhu |
+|---|---|
+| S | D10 |
+| keskmine (+) | vasak + rööbas |
+| − | vasak − rööbas |
 
-### Samm 5. Nelja nupu lülitikontaktid
+Moodul kinnitatakse kaane all olevasse rõngasse kahepoolse vahtteibi või kuumliimiga (teibis auk heliava kohal).
 
-- Iga arcade-nupu `COM → GND` ja `NO → D2 / D3 / D4 / D5` vastavalt ülalolevale tabelile.
-- `NC` jääb kasutamata, kui nupp kasutab COM/NO/NC kontakte.
-- Test: igale nupule vajutades registreerib Arduino ühe vajutuse. Kood kasutab `INPUT_PULLUP`-i ja kontaktipõrke filtreerimist.
+Test: kõlarist kostab toon.
 
-### Samm 6. LED-ide MOSFET-juhtimine
+### Samm 5. Nupud ja LED-id (MOSFET IRLZ44N)
 
-Iga LED jaoks on eraldi N-kanaliga MOSFET-ahel:
+Kõik neli MOSFET-i on breadboard'i veerus **h**, **kirjaga külg vasakule** (Arduino poole), metallplaat paremale. Nii on iga MOSFET-i jalad ülevalt alla **G – D – S**. Metallplaadid ei tohi omavahel ega muu metalliga kokku puutuda.
 
-- Arduino `D6 / D7 / D8 / D9 → 120 Ω → MOSFET Gate`.
-- `Gate → 10 kΩ → GND` (allatõmbetakisti).
-- `MOSFET Source → GND`.
-- `MOSFET Drain → arcade-nupu LED−`.
-- `arcade-nupu LED+ → 12 V rööbas`, **kui LED-moodul on ette nähtud 12 V toiteks ja selle voolupiiramine on kinnitatud**.
+Iga nupu ahel:
 
-Planeeritud breadboard'i asukohad (eeldavad skeemi konkreetset MOSFET-i jalgade paigutust):
+- Arduino D6–D9 → G-rida veerg **a**
+- **120 Ω:** G-rida veerg **d** → veerg **g** (üle keskvahe)
+- **10 kΩ:** G-rida veerg **i** → parem − rööbas
+- **S-juhe:** S-rida veerg **j** → parem − rööbas
+- **LED− (must):** D-rida veerg **j**
+- **LED+ (punane):** parem + rööbas
+- **COM (valge):** − rööbas
+- **NO (valge):** otse Arduino viiku
 
-| Nupp | MOSFET-i read | 120 Ω | Arduino Gate'i juhtviik | LED− ühendus |
-|---|---|---|---|---|
-| 1, kollane | 6–8 | d7 → g7 | D6 | j6 |
-| 2, roheline | 2–4 | d3 → g3 | D7 | j2 |
-| 3, sinine | 20–22 | d21 → g21 | D8 | j20 |
-| 4, punane | 25–27 | d26 → g26 | D9 | j25 |
+| Nupp | MOSFET-i read (G/D/S) | Arduino LED | 120 Ω | 10 kΩ | S-juhe | LED− | COM | NO |
+|---|---|---|---|---|---|---|---|---|
+| 1 kollane | h6 / h7 / h8 | D6 → a6 | d6 → g6 | i6 | j8 | j7 | vasak − | D2 |
+| 2 roheline | h1 / h2 / h3 | D7 → a1 | d1 → g1 | i1 | j3 | j2 | parem − | D3 |
+| 3 sinine | h19 / h20 / h21 | D8 → a19 | d19 → g19 | i19 | j21 | j20 | vasak − | D4 |
+| 4 punane | h25 / h26 / h27 | D9 → a25 | d25 → g25 | i25 | j27 | j26 | parem − | D5 |
 
-10 kΩ allatõmbetakisti ühendub iga MOSFET-i Gate'ist ühisesse GND-rööpasse. Ridade paigutus on **Notioni algskeemi järgi**, mitte kinnitatud universaalne 2N7000/BS170 paigutus. Kontrolli iga rea elektrilist ühendust ja MOSFET-i tegelikku orientatsiooni enne pingestamist.
+10 kΩ takisti ja S-juhe lähevad üle parema + rööpa välimisse − rööpasse; nende jalad ei tohi + rööbast puudutada.
 
-### Samm 7. 12 V toite katsetamine
+Test: iga nupu vajutus süttib selle nupu LED ja kõlab toon.
 
-Pärast polaarsuse, lühiste, MOSFET-ide ja LED-moodulite üle kontrollimist ühendatakse kavandatud 12 V / 1 A, keskel positiivse polaarsusega adapter Arduino DC-pessa. Planeeritud lahenduses võetakse LED-ide toide Arduino VIN-viigult, mis **ei ole stabiliseeritud 12 V väljund**; DC-pesa kaudu võib VIN-pinge olla adapteri pingest väiksem.
+### Samm 6. 9 V adapter
 
-- Kontrolli mõõteriistaga tegelikku pinget 5 V, VIN/12 V ja GND vahel.
-- Testi esmalt ühe LED-i lülitamist, seejärel kõiki nelja.
-- Jälgi, et Arduino pingeregulaator ei kuumeneks liigselt, eriti 12 V sisendpinge korral.
+Ühenda 9 V / 1,9 A adapter (5,5×2,1 mm, + keskel) Arduino DC-pessa. LED-id saavad VIN-ilt ligikaudu 8 V ja põlevad eredalt. USB võib samal ajal ühendatud olla; programmi üleslaadimiseks on USB vajalik.
+
+### Samm 7. Juhtmete kinnitamine ja kaas
+
+1. Kinnita juhtmed alles siis, kui kõik on testitud.
+2. Grupeeri kaane juhtmed kimpudeks (vasakud nupud, paremad nupud + LCD, pöördnupp + helimoodul) ja kinnita kimbud isoleerteibiga korpuse külge 3–5 cm enne breadboard'i või Arduinot (tõmbekaitse).
+3. Arduino piigiribadel võib Dupont-pistikud kinnitada kuumliimiga pistiku plastosa ja piigiriba peale (mitte pesa sisse).
+4. Magnetid (8 × 10×3 mm N52) liimitakse kiirliimiga enne juhtmete paigaldamist. Paarid märgitakse markeriga, kokku tõmbuvad pooled jäävad väljapoole. Liimil lastakse enne kaane pealepanekut kuivada mitu tundi.
+5. Kaas pannakse kokku nagu raamat: kaas on avatuna korpuse kõrval, juhtmed ühendatakse ja kaas keeratakse üle tagaserva peale.
 
 ### Samm 8. Tarkvara ja mängude testimine
 
-1. Laadi Arduino Uno R3-le üks terviklik `.ino` programm (praegu **v1.2**), mitte kolm eraldi mänguprogrammi samas projektis.
+1. Laadi Arduino Uno R3-le `src/Arduino_Mangulaud_v1_3_1.ino`.
 2. Kontrolli peamenüüd ja KY-040 juhtimist.
-3. Kontrolli **Simon Says** mängu: järjestus, nupuvajutused, tasemed ja veaheli.
+3. Kontrolli **Simon Says** mängu: järjestus, nupuvajutused, raskusastmed ja veaheli.
 4. Kontrolli **Reaction Solo** mängu: viis edukat katset, parim ja keskmine aeg, valestart ja vale nupp.
 5. Kontrolli **Reaction Multiplayer** mängu: 2–4 mängijat, ühine stardisignaal, võitja ja valestart.
-6. Kontrolli heliefekte, mängude vahetamist, taaskäivitamist ning pikka vajutust.
 
-## 5. Enne lõplikuks märkimist kinnitada
+## 4. Kontrollnimekiri
 
-- [ ] MOSFET-ide tegelik mudel ja viigustus vastab ühendustele.
-- [ ] KY-006 toite-, maa- ja signaalikontaktid on füüsiliselt kontrollitud.
-- [ ] LED-moodulitel on nõuetekohane 12 V voolupiiramine; voolutarve on mõõdetud või andmelehelt kinnitatud.
-- [ ] 12 V adapteri ja Arduino VIN/5 V toiteahela pinged on kontrollitud.
-- [ ] Breadboard'i GND- ja toiterööpad on kontrollitud.
-- [ ] LCD ning pöördenupu tegelikud viigud on v1.2 koodiga kooskõlas.
-- [ ] Kogu mängulaud on füüsiliselt testitud ning probleemid/täiendused dokumenteeritud.
-- [ ] Lõplikud juhtmepikkused, ühendused ja korpuse kinnitused on fikseeritud.
+- [x] MOSFET-ide mudel (IRLZ44N) ja jalgade järjestus on kontrollitud.
+- [x] KY-006 kontaktid on kontrollitud (S → D10, − → GND).
+- [x] Adapter: 9 V / 1,9 A, + keskel, pistik sobib.
+- [x] Breadboard'i rööpad ja GND sild on kontrollitud.
+- [x] LCD, pöördnupp, helimoodul ja kõik neli nuppu koos LED-idega töötavad testprogrammidega.
+- [x] Tervikprogramm v1.3.1 on füüsilisel mängulaual testitud ja kõik mängud töötavad.
+- [ ] Juhtmed on lõplikult kinnitatud ja kaas suletud.
 
-Kui füüsilise katsetamise käigus skeemis ühendusi muudetakse, tuleb uuendada ka kolme skeemipilti ja käesolevat juhendit.
+Kui ühendusi muudetakse, tuleb uuendada ka skeemipildid ja see juhend.

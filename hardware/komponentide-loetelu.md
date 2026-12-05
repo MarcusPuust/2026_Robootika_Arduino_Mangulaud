@@ -14,25 +14,24 @@ Mängulaud põhineb Arduino Uno R3 mikrokontrolleril ning sisaldab nelja LED-val
 | KY-040 pöördkooder | 1 | Menüüdes liikumine, valikute kinnitamine ja mängude taaskäivitamine |
 | KY-006 helimoodul | 1 | Mängu- ja menüühelide esitamine |
 | Breadboard 55×83 mm, 30 rida | 1 | Komponentide ja ühenduste koondamine |
-| MOSFET 2N7000 või BS170 | 4 + 1 varu | 12 V LED-valgustuse lülitamine Arduino 5 V juhtsignaalidega |
+| MOSFET IRLZ44N (N-kanal, logic-level, TO-220) | 4 | LED-valgustuse lülitamine Arduino 5 V juhtsignaalidega |
 | Takisti 120 Ω | 4 | MOSFET-ide värava jadatakistid |
 | Takisti 10 kΩ | 4 | MOSFET-ide värava allatõmbetakistid |
-| Toiteadapter 12 V / 1 A, 5,5×2,1 mm, keskel positiivne | 1 | Arduino ja LED-valgustuse toitmine |
+| Toiteadapter 9 V / 1,9 A, 5,5×2,1 mm, keskel positiivne | 1 | Arduino ja LED-valgustuse toitmine |
 | USB A–B kaabel | 1 | Programmi laadimine ja arendusaegne ühendus arvutiga |
 
 ## 2. Ühendusmaterjalid ja töövahendid
 
 | Komponent | Kogus |
 |---|---:|
-| Dupont M–M ühendusjuhe 20 cm | 14 |
-| Dupont M–M ühendusjuhe 30 cm | 2 |
-| Dupont F–M ühendusjuhe 20 cm | 12 |
-| Dupont M–M ühendusjuhe 10 cm | 16 |
+| Dupont-ühendusjuhtmed M–M ja F–M (enamasti 50 cm, osaliselt 20 cm) | Vajaduse järgi |
 | Termokahanev rüüs 6 mm | Umbes 10 cm |
 | Termokahanev rüüs 4 mm | Umbes 10 cm |
 | Jootekolb ja jootetina | Vajaduse järgi |
 
-Ühendusjuhtmete pikkused ja kogused võivad lõpliku kokkupaneku käigus muutuda. Eelkõige võib arcade-nuppude ühendamiseks vaja minna pikemaid juhtmeid, kuna nupud paiknevad korpuse nurkades.
+Arcade-nuppude juhtmetel on üks ots ära lõigatud ja joodetud nupu klemmi külge ning kaetud termokahaneva rüüsiga. Juhtmete värvid: **LED+ punane**, **LED− must**, **lüliti COM ja NO valge**.
+
+Kaane küljes olevate komponentide (nupud, LCD, pöördnupp, helimoodul) juhtmed peavad olema piisavalt pikad, et kaant saaks kokkupanekul korpuse kõrvale avada. Juhtmed on grupeeritud kimpudeks ja kinnitatud korpuse külge tõmbekaitseks.
 
 ## 3. Korpus ja mehaanilised komponendid
 
@@ -42,8 +41,8 @@ Mängulaud põhineb Arduino Uno R3 mikrokontrolleril ning sisaldab nelja LED-val
 | Kruvi M3×12 | 8 | Komponentide ja korpuse kinnitamine |
 | Seib M3 | 4 | Kinnituste toetamine |
 | Ketasmagnet N52, 10×3 mm | 8 | Korpuse kinnituste lahendus |
-| Kiirliim Super Attak Gel | 1 | Magnetite ja detailide kinnitamine |
-| Kahepoolne vahtteip või kuumliim | Vajaduse järgi | Helimooduli ja väiksemate komponentide kinnitamine |
+| Kiirliim (Super Attak Gel / Moment Super) | 1 | Magnetite kinnitamine |
+| Kahepoolne vahtteip, kuumliim, isoleerteip | Vajaduse järgi | Helimooduli kinnitamine, juhtmete kinnitamine ja grupeerimine |
 
 ## 4. Komponentide valiku põhjendused
 
@@ -57,7 +56,7 @@ Neli suuremat arcade-nuppu võimaldavad mugavat ja intuitiivset mängimist. Siss
 
 **MOSFET-id ja takistid**
 
-Kuna arcade-nuppude LED-valgustus vajab 12 V toidet, juhitakse seda eraldi MOSFET-lülitusahelate kaudu. Arduino 5 V väljundid juhivad MOSFET-ide väravaid, mitte ei toida 12 V LED-e otse.
+Arcade-nuppude LED-id on ette nähtud 12 V toiteks, seega ei saa Arduino 5 V väljundid neid otse toita. Iga LED-i lülitab eraldi IRLZ44N MOSFET. IRLZ44N on *logic-level* tüüpi, mis tähendab, et see lülitub Arduino 5 V juhtsignaaliga täielikult sisse.
 
 120 Ω takistid asuvad väravaahelas ning 10 kΩ takistid hoiavad MOSFET-id väljalülitatuna, kui juhtsignaal puudub. Need takistid ei asenda LED-ide vajalikku voolupiiramist.
 
@@ -81,28 +80,29 @@ Korpus on projekteeritud mängulaua elektroonika ja nelja arcade-nupu paigutamis
 
 Mängulaual kasutatakse kahte pingetaset:
 
-- **5 V:** Arduino loogika, LCD-ekraan, pöördkooder ja muud sobivad moodulid.
-- **12 V:** arcade-nuppude LED-valgustus MOSFET-lülitusahelate kaudu.
+- **5 V:** Arduino loogika, LCD-ekraan, pöördkooder ja helimoodul (Arduino 5V viik).
+- **VIN (~8 V):** arcade-nuppude LED-valgustus MOSFET-lülitusahelate kaudu.
 
-Arduino ja LED-valgustuse ahelatel on ühine GND-ühendus.
+9 V / 1,9 A toiteadapter ühendatakse Arduino Uno DC-pesasse. LED-ide toide võetakse Arduino VIN-viigult, mis annab adapteri pingest umbes 0,7 V vähem (Arduino kaitsedioodi tõttu), seega ligikaudu 8 V. Sellest piisab 12 V LED-ide heledaks põlemiseks. VIN ei ole stabiliseeritud väljund.
 
-Väline 12 V adapter ühendatakse Arduino Uno DC-pesasse. Planeeritud lahenduses kasutatakse adapterist saabuvat pinget ka LED-valgustuse toitmiseks VIN-ühenduse kaudu.
+Kõikidel ahelatel on ühine GND. Breadboard'i vasak ja parem GND-rööbas on omavahel ühendatud.
 
-Enne lõplikku kasutuselevõttu tuleb kontrollida adapteri sobivust, LED-moodulite voolutarvet, MOSFET-ide täpset viigustust ja ühenduste polaarsust.
+USB-toitel saab VIN-ist ainult umbes 4,5 V, mistõttu LED-id põlevad siis tuhmilt. USB-kaablit on vaja ainult programmi üleslaadimiseks; valmis mängulaud töötab ainult adapteri toitel.
 
-USB kaudu toites ei ole VIN-ühendusel tagatud 12 V.
+Kui hiljem kasutada 12 V adapterit, lähevad LED-id eredamaks. Ühendusi muutma ei pea.
 
 ## 6. Märkused
 
-- MOSFET-ide täpne mudel (2N7000 või BS170) ja jalgade järjestus tuleb kinnitada vastavalt kasutatud komponentidele.
-- KY-006 mooduli tegelikud kontaktid tuleb füüsiliselt kontrollida, kuna kasutatava mooduli tähistused võivad tavapärasest erineda.
-- Arcade-nuppude 12 V LED-moodulite sisemine voolupiiramine tuleb üle kontrollida.
-- Komponentide lõplikud mudelinumbrid ja andmelehtede lingid täiendatakse pärast füüsilise prototüübi kontrollimist.
-- Juhtmete pikkused, kinnitused ja mõned mehaanilised detailid võivad kokkupaneku käigus muutuda.
+- Kõik komponendid on füüsiliselt kontrollitud ja testprogrammidega testitud.
+- KY-006 helimooduli kontaktid vastavad plaadi tähistustele: **S → D10**, keskmine → 5 V, **− → GND**.
+- IRLZ44N jalgade järjestus on kirjaga poolt vaadates (jalad all) **G – D – S**. Metallplaat on ühendatud drain'iga ega tohi puudutada teisi metallosi.
+- LCD I²C-mooduli taustvalgustuse jumper (LED-piigid) peab olema peal.
 
 ## 7. Seotud failid
 
+- `hardware/kokkupaneku-juhend.md` – samm-sammuline kokkupanekujuhend
 - `hardware/wiring-diagram.png` – elektriline ühendusskeem
 - `hardware/breadboard-paigutus.png` – breadboard'i ühenduste paigutus
-- `3d-model/` – korpuse 3D-mudelid
-- `src/` – Arduino programmi lähtekood
+- `hardware/korpuse-paigutus.png` – komponentide paigutus korpuses
+- `media/` – korpuse ja kaane 3D-mudelid (STL)
+- `src/Arduino_Mangulaud_v1_3_1.ino` – Arduino põhiprogramm

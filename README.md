@@ -6,6 +6,14 @@ Seade põhineb Arduino Uno R3 mikrokontrolleril ning võimaldab mängida kolme e
 
 Projekti eesmärk on luua mitmekülgne ja kasutajasõbralik elektrooniline mänguseade, milles on ühendatud programmeerimine, elektroonika ja 3D-modelleerimine.
 
+## Valmis mängulaud
+
+![Mängulaud pealtvaates](media/mangulaud_pealt.jpg)
+
+| USB- ja toitepesa | Külgvaade |
+|---|---|
+| ![USB- ja DC-pesa korpuse küljel](media/mangulaud_pordid.jpg) | ![Mängulaud külgvaates ventilatsiooniavadega](media/mangulaud_kulg.jpg) |
+
 ## Mängurežiimid
 
 ### 1. Simon Says – mälumäng
@@ -47,20 +55,20 @@ Mäng tuvastab ka valestardid. Võrdsete mõõdetud aegade korral on võimalik v
 | LCD 20×4 I²C-ekraan | 1 |
 | KY-040 pöördnupp | 1 |
 | KY-006 helimoodul | 1 |
-| MOSFET 2N7000 / BS170 | 4 |
+| MOSFET IRLZ44N | 4 |
 | 120 Ω takisti | 4 |
 | 10 kΩ takisti | 4 |
 | Breadboard ja ühendusjuhtmed | 1 komplekt |
-| 9V toiteadapter | 1 |
+| Toiteadapter 9 V / 1,9 A (5,5×2,1 mm, + keskel) | 1 |
 | 3D-prinditud korpus ja kaas | 1 komplekt |
 
-Arcade-nuppude LED-valgustust juhitakse MOSFET-ide kaudu, kuna LED-id töötavad 12 V pingega, kuid Arduino kasutab 5 V juhtsignaale.
+Arcade-nuppude LED-id on ette nähtud 12 V toiteks, seega ei saa neid Arduino 5 V viikudest otse toita. LED-e lülitatakse IRLZ44N MOSFET-ide kaudu ning nende toide võetakse Arduino VIN-viigult. 9 V adapteriga jõuab LED-ideni ligikaudu 8 V, millest piisab hea heleduse jaoks.
 
 Seadme korpus on 3D-prinditud ning selle mõõtmed on ligikaudu 210 × 230 mm.
 
 ## Tarkvara
 
-Mängulaua programm on kirjutatud Arduino C++ keeles.
+Mängulaua programm on kirjutatud Arduino C++ keeles. Põhiprogramm on `src/Arduino_Mangulaud_v1_3_1.ino`; teised `src/` kausta failid on varasemad arendusversioonid.
 
 Tarkvara sisaldab kolme mängurežiimi, ühist menüüsüsteemi, nuppude kontaktipõrke filtreerimist, juhuslike järjestuste ja ooteaegade genereerimist ning millisekunditäpsusega ajamõõtmist.
 
@@ -74,16 +82,16 @@ Programmi ajastus põhineb peamiselt `millis()` funktsioonil, mis võimaldab hal
 |---|---|
 | `src/` | Arduino programmi lähtekood |
 | `docs/` | Projekti dokumentatsioon |
-| `hardware/` | Komponentide loetelu ja ühendusskeemid |
-| `3d-model/` | Mängulaua 3D-mudelid |
+| `hardware/` | Komponentide loetelu, kokkupanekujuhend ja ühendusskeemid |
+| `media/` | Korpuse ja kaane 3D-mudelid (STL) ning valmis mängulaua fotod |
 
 ## Arendus ja testimine
 
 Mängulaua kolme mängurežiimi on arendatud ja testitud Wokwi Arduino simulaatoris. See võimaldas kontrollida mänguloogikat, LCD-ekraani, nuppude, LED-ide ja heliefektide toimimist enne füüsilise prototüübi valmimist.
 
-Füüsilise seadme elektroonikakomponente on esmalt kontrollitud eraldi testprogrammidega.
+Füüsiline mängulaud on kokku pandud ning kõik komponendid (LCD, pöördnupp, helimoodul, neli nuppu ja MOSFET-idega juhitud LED-id) on päris Arduino Uno R3-ga testprogrammide abil kontrollitud.
 
-Järgmine etapp on tervikliku programmi testimine päris Arduino Uno R3 ja mängulaua komponentidega ning vajadusel tarkvara ja ühenduste täiendamine.
+Tervikprogramm v1.3.1 on füüsilisel mängulaual testitud ning kõik kolm mängurežiimi, menüü, LED-id ja heliefektid töötavad.
 
 ## Projekti autorid
 

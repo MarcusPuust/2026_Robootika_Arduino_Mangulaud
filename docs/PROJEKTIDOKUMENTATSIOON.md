@@ -3,9 +3,9 @@
 **Õppeaine:** IFI6203.DT Robootika  
 **Autorid:** Marcus Puust, Jan Aaron Einloo  
 **Semester:** 2026 sügis  
-**Dokumentatsiooni alus:** Arduino Mängulaud v1.2 (Simon Says v1, Reaction Solo v2 ja Reaction Multiplayer v1) ning meeskonna Notioni riistvara- ja kokkupanekumaterjalid.
+**Dokumentatsiooni alus:** Arduino Mängulaud v1.3.1 (`src/Arduino_Mangulaud_v1_3_1.ino`; Simon Says v1, Reaction Solo v2 ja Reaction Multiplayer v1) ning füüsiline prototüüp.
 
-> **Staatus:** mängurežiimide loogikat on kontrollitud Wokwi simulaatoris. Füüsilisi komponente on eraldi katsetatud, kuid kogu mängulaua toimimist v1.2 programmiga ei ole dokumentatsiooni koostamise hetkeks lõplikult kinnitatud. Skeemid kirjeldavad kavandatud ja osaliselt kokkupandud lahendust; kontrollimist vajavad punktid on allpool eraldi märgitud.
+> **Staatus:** mängurežiimide loogikat on kontrollitud Wokwi simulaatoris. Füüsiline mängulaud on kokku pandud ning kõik komponendid (LCD, pöördkooder, helimoodul, neli nuppu ja MOSFET-idega juhitud LED-id) on päris Arduino Uno R3-ga testprogrammide abil kontrollitud. Tervikprogramm v1.3.1 on füüsilisel mängulaual testitud ja kõik kolm mängurežiimi töötavad.
 
 ## Projekti eesmärk ja loodava seadme lühikirjeldus
 
@@ -28,7 +28,7 @@ Projekti eesmärk on rakendada sisendite töötlemist, mängu olekute haldamist,
 | Arcade-nupp 3 (sinine) | Sama | D4, `INPUT_PULLUP` |
 | Arcade-nupp 4 (punane) | Sama | D5, `INPUT_PULLUP` |
 | KY-040 pööramine | Pööramise suund ja menüüvaliku muutus | CLK D12, DT D11 |
-| KY-040 vajutus | Lühike ja vähemalt 2 s pikk vajutus | SW A1, `INPUT_PULLUP` |
+| KY-040 vajutus | Üks vajutus ja topeltvajutus (kaks vajutust 400 ms jooksul) | SW A1, `INPUT_PULLUP` |
 
 Nuppude kontaktipõrget filtreeritakse tarkvaraliselt **25 ms**. Reaktsiooniaeg arvutatakse Arduino `millis()` ajatempli abil; `millis()` on sisemine ajastusfunktsioon, mitte eraldi füüsiline andur. Koodis kasutatakse juhuslikkuse algväärtuse seadmiseks vaba analoogsisendi A0 lugemit.
 
@@ -36,11 +36,11 @@ Nuppude kontaktipõrget filtreeritakse tarkvaraliselt **25 ms**. Reaktsiooniaeg 
 
 | Väljund | Milleks kasutatakse | Ühendus |
 |---|---|---|
-| Neli arcade-nupu 12 V LED-i | Simon Says'i jada esitamine, nupuvajutuse tagasiside, reaktsioonimängu stardisignaal, võitja/vea tähistamine | Arduino D6–D9 juhivad eraldi N-kanaliga MOSFET-ide väravaid; LED-id saavad toite 12 V ahelast |
-| KY-006 passiivne piesomoodul | Iga nupu iseloomulik heli, menüühelid, stardi-, vea-, võidu- ja rekordiefektid | Juhtsignaal D10; mooduli tegelik viigustus vajab kinnitamist |
+| Neli arcade-nupu 12 V LED-i | Simon Says'i jada esitamine, nupuvajutuse tagasiside, reaktsioonimängu stardisignaal, võitja/vea tähistamine | Arduino D6–D9 juhivad IRLZ44N MOSFET-ide väravaid; LED-id saavad toite Arduino VIN-viigult (9 V adapteriga ~8 V) |
+| KY-006 passiivne piesomoodul | Iga nupu iseloomulik heli, menüühelid, stardi-, vea-, võidu- ja rekordiefektid | S → D10, keskmine → 5 V, − → GND |
 | LCD 20×4 (PCF8574 I²C-mooduliga) | Menüü, mängu tüüp ja raskusaste, tase, reageerimisaeg ning tulemused | SDA A4, SCL A5; 5 V ja GND; koodis esialgne aadress `0x27` |
 
-v1.2 kood on kohandatud 20×4 LCD jaoks, kuid olemasolevad menüü- ja tulemusteated kasutavad peamiselt **kahte esimest rida**. Alumiste ridade kasutamine on võimalik hilisem täiendus.
+v1.3.1 kood on kohandatud 20×4 LCD jaoks, kuid olemasolevad menüü- ja tulemusteated kasutavad peamiselt **kahte esimest rida**. Alumiste ridade kasutamine on võimalik hilisem täiendus.
 
 ## Nõuded loodavale seadmele
 
@@ -50,7 +50,7 @@ v1.2 kood on kohandatud 20×4 LCD jaoks, kuid olemasolevad menüü- ja tulemuste
 - Reaction Game'i alammenüüs saab valida **Solo (5 katset)** või **Multiplayer**.
 - Multiplayeri valimisel saab määrata osalejate arvu **2–4**.
 - Enne mängu alustamist saab valida raskusastme **Lihtne / Keskmine / Raske**.
-- KY-040 keeramine muudab menüüvalikut; **lühike vajutus** kinnitab valiku ja **pikk vajutus (2 s)** viib menüüs tagasi. Mängu ajal pikk vajutus taaskäivitab mängu; lõpptulemuse ekraanil lühike vajutus alustab uuesti ja pikk viib peamenüüsse.
+- KY-040 keeramine muudab menüüvalikut; **üks vajutus** kinnitab valiku ja **topeltvajutus** (kaks vajutust 400 ms jooksul) viib menüüs sammu tagasi. Mängu ajal ja lõpptulemuse ekraanil viib topeltvajutus peamenüüsse; lõpptulemuse ekraanil alustab üks vajutus sama mängu uuesti.
 - Iga režiim kasutab samu nelja nuppu ja LED-väljundit. Kood väldib nuppude kontaktipõrkest tulenevaid topeltvajutusi.
 - Menüüde ja mängude jaoks on eristatavad mitteblokeerivad retrostiilis heliefektid.
 - Iga mängu viimati valitud raskusaste säilib programmi töö vältel eraldi. See ei tähenda püsivat salvestamist pärast toite eemaldamist.
@@ -103,13 +103,21 @@ Reaktsioonimängude raskusaste muudab ooteaja vahemikku; see ei muuda reaktsioon
 | LCD 20×4 I²C-mooduliga | 1 | Menüüde ja mängutulemuste kuvamine; kaks I²C signaalijuhet |
 | KY-040 pöördkooder | 1 | Menüüdes liikumine ja valikute kinnitamine ühes moodulis |
 | KY-006 passiivne piesomoodul | 1 | Programmeeritavad mänguhelid ja retro-arcade'i helijadad |
-| 2N7000 või BS170 N-kanaliga MOSFET | 4 (+1 varu) | 12 V LED-ide lülitamine 5 V juhtsignaaliga |
+| IRLZ44N N-kanaliga logic-level MOSFET | 4 | 12 V LED-ide lülitamine Arduino 5 V juhtsignaaliga |
 | 120 Ω värava jadatakisti ja 10 kΩ allatõmbetakisti | Kumbagi 4 | MOSFET-i väravaahela juhtimine ning kindel väljalülitatud olek |
-| 12 V / 1 A alalisvooluadapter (+ keskel) | 1 | Kavandatud toiteallikas |
+| 9 V / 1,9 A alalisvooluadapter, 5,5×2,1 mm (+ keskel) | 1 | Arduino ja LED-ide toide DC-pesa kaudu |
 | Breadboard ja ühendusjuhtmed | 1 komplekt | Komponentide ühendamine ja katsetamine |
 | 3D-prinditud korpus ja kaas | 1 komplekt | Nelja nupu ja elektroonika paigutus umbes 210 × 230 mm korpuses |
 
-**Kinnitamisele kuuluvad detailid:** MOSFET-ide täpne mudel ja viigustus, KY-006 mooduli tegelikud kontaktid, arcade-nuppude LED-ide 12 V voolupiiramine ja voolutarve, toiteahela mõõdetud pinged ning lõplikud juhtmepikkused. 120 Ω ja 10 kΩ MOSFET-takistid ei asenda LED-i enda voolupiiramist.
+MOSFET-i mudel (IRLZ44N), selle jalgade järjestus, KY-006 kontaktid ja adapteri sobivus on füüsilisel prototüübil kontrollitud. 120 Ω ja 10 kΩ takistid kuuluvad MOSFET-i väravaahelasse; LED-i voolupiiramine on arcade-nupu LED-moodulis.
+
+## Valmis prototüüp
+
+![Mängulaud pealtvaates](../media/mangulaud_pealt.jpg)
+
+![USB- ja DC-pesa korpuse küljel](../media/mangulaud_pordid.jpg)
+
+![Mängulaud külgvaates ventilatsiooniavadega](../media/mangulaud_kulg.jpg)
 
 ## Süsteemi füüsiliste komponentide ühendusskeem
 
@@ -129,13 +137,13 @@ Täpsem juhend: [kokkupaneku-juhend.md](../hardware/kokkupaneku-juhend.md).
 |---|---|---|
 | Nupud 1–4 | D2, D3, D4, D5 | NO → sisend; COM → ühine GND; `INPUT_PULLUP` |
 | LED-ide juhtimine 1–4 | D6, D7, D8, D9 | Iga väljund juhib MOSFET-i väravat läbi 120 Ω takisti |
-| Piesomooduli juhtsignaal | D10 | Mooduli tegelik viigustus vajab kinnitamist |
+| Piesomooduli juhtsignaal | D10 | Mooduli S-kontakt; keskmine 5 V, − GND |
 | KY-040 CLK / DT / SW | D12 / D11 / A1 | SW kasutab `INPUT_PULLUP`-i |
 | LCD I²C SDA / SCL | A4 / A5 | LCD toide 5 V ja GND, esialgne aadress `0x27` |
 
-Kavandatud LED-juhtimisahelas ühendub MOSFET-i **Source** GND-ga, **Drain** arcade-nupu LED− kontaktiga ning nupu **LED+** sobiva 12 V toiteahelaga. Iga värava ja GND vahel on 10 kΩ takisti. MOSFET-i tegelikud jalad tuleb tuvastada kasutatava mudeli andmelehe järgi.
+LED-juhtimisahelas ühendub IRLZ44N MOSFET-i **Source** GND-ga, **Drain** arcade-nupu LED− kontaktiga ning nupu **LED+** VIN-rööpaga. Iga värava ja GND vahel on 10 kΩ takisti. IRLZ44N jalgade järjestus on kirjaga poolt vaadates (jalad all) **G – D – S**.
 
-Kavandatud toitelahenduses jõuab 12 V adapter Arduino DC-pessa ja LED-ide toiteahel kasutab Arduino VIN-i kaudu saadaolevat sisendpinget. **VIN ei ole stabiliseeritud 12 V väljund**; USB kaudu toites ei ole VIN-il 12 V garanteeritud. Enne pingestamist tuleb kontrollida polaarsust, 5 V ja 12 V rööbaste eraldatust ning tegelikke toitepingeid. Kõik juhtimisahelad kasutavad ühist GND-d.
+Toiteks kasutatakse 9 V / 1,9 A adapterit, mis ühendatakse Arduino DC-pessa. LED-ide toiteahel kasutab Arduino VIN-viiku, mis annab adapteri pingest umbes 0,7 V vähem (ligikaudu 8 V). Sellest piisab 12 V LED-ide heledaks põlemiseks. **VIN ei ole stabiliseeritud väljund**; USB-toitel on VIN-il ainult umbes 4,5 V ja LED-id põlevad tuhmilt. 5 V ja VIN rööpad on breadboard'il eraldi; kõik ahelad kasutavad ühist GND-d.
 
 ## Süsteemi juhtiv pseudokood koos kommentaaridega
 
@@ -149,13 +157,13 @@ KÄIVITAMINE:
 PEATSÜKKEL (kordub pidevalt):
     Loe kõigi mängunuppude olekud
     Filtreeri kontaktipõrge (25 ms) ja tuvasta uued vajutused
-    Loe pöördkooderi pööramine ning lühike/pikk vajutus
+    Loe pöördkooderi pööramine ning üks- ja topeltvajutus
     Uuenda mitteblokeerivat heli ajastust
 
     KUI olek on menüü:
         Keeramisega muuda mängu, mängijate arvu või raskusastet
-        Lühikese vajutusega kinnita valik või alusta mängu
-        Pika vajutusega liigu eelmisse menüüsse
+        Ühe vajutusega kinnita valik või alusta mängu
+        Topeltvajutusega liigu eelmisse menüüsse
 
     KUI olek on SIMON_SAYS:
         Vooru alguses lisa jadale üks juhuslik värv
@@ -190,26 +198,25 @@ PEATSÜKKEL (kordub pidevalt):
         Muidu kuva võitja ja tema reaktsiooniaeg
 
     Mängu lõppedes:
-        Lühike pöördkooderi vajutus = sama mäng uuesti
-        Pikk pöördkooderi vajutus = tagasi peamenüüsse
+        Üks pöördkooderi vajutus = sama mäng uuesti
+        Topeltvajutus = tagasi peamenüüsse
 ```
 
 Tarkvaras kasutatakse **olekumasinat**: korraga on aktiivne üks menüü või mängufaas. Ajastamisel kasutatakse peamiselt `millis()`-t, et heli, nupud ja mänguloogika ei vajaks pikki blokeerivaid `delay()`-käske. Heliefektid esitatakse järjestatud toonidena `tone()` abil.
 
 ## Testimine ja edasised kontrollid
 
-**Simulaatoris kontrollitud:** Simon Says v1, Reaction Solo v2 ja Reaction Multiplayer v1 eraldi; ühise programmi menüü ja mängurežiimid on Wokwis testitud varasema kasutajatagasiside järgi. Uuendatud füüsilise riistvara seadetega **v1.2** ei ole siin dokumentatsioonis märgitud lõplikult füüsiliselt valideerituks.
+**Simulaatoris kontrollitud:** Simon Says v1, Reaction Solo v2 ja Reaction Multiplayer v1 eraldi; ühise programmi menüü ja mängurežiimid on Wokwis testitud varasema kasutajatagasiside järgi. **Füüsilisel prototüübil kontrollitud:** LCD, KY-040 suund ja vajutused, neli nupusisendit, MOSFET-ide ja LED-ide töö, KY-006 helimoodul ning toide 9 V adapteriga.
 
-**Füüsilise prototüübi testimisel kontrollida:** LCD kuvamine ja I²C aadress, KY-040 suund ja vajutused, neli nupusisendit, MOSFET-ide ja LED-ide töö, KY-006 ühendus ja retrohelid, kõik kolm mängurežiimi, reaktsioonimängude ajamõõtmine ning toitepinged.
+**Tervikprogrammiga füüsiliselt testitud:** v1.3.1 menüü, Simon Says, Reaction Solo ja Reaction Multiplayer, reaktsiooniaegade mõõtmine ning retroheliefektid. Kõik toimis.
 
 **Enne lõpliku esituse kinnitamist:**
 
-- [ ] Kinnitada MOSFET-ide mudel ja Drain/Gate/Source viigustus.
-- [ ] Kinnitada KY-006 mooduli tegelik signaali-, toite- ja maakontakt.
-- [ ] Kontrollida 12 V arcade-nuppude LED-moodulite vajalikku voolupiiramist.
-- [ ] Mõõta toiteahelate pinged ja kontrollida adapteri sobivust.
-- [ ] Katsetada kogu mängulauda päris Arduino Uno R3-ga ja märkida tulemused.
-- [ ] Uuendada skeeme, kui füüsilised ühendused on kokkupaneku käigus muutunud.
-- [ ] Lisada valmis prototüübi foto ja vajadusel demovideo.
+- [x] Kinnitada MOSFET-ide mudel (IRLZ44N) ja Gate/Drain/Source viigustus.
+- [x] Kinnitada KY-006 mooduli signaali-, toite- ja maakontakt.
+- [x] Kontrollida adapteri sobivust (9 V / 1,9 A, + keskel).
+- [x] Uuendada skeeme vastavalt füüsilistele ühendustele.
+- [x] Katsetada kõiki mänge tervikprogrammiga päris Arduino Uno R3-ga.
+- [x] Lisada valmis prototüübi fotod (seadme tööd näidatakse projekti esitlusel).
 
-**Seotud failid:** [komponentide loetelu](../hardware/komponentide-loetelu.md), [kokkupanekujuhend](../hardware/kokkupaneku-juhend.md), `src/` (Arduino lähtekood), `3d-model/` (korpuse failid).
+**Seotud failid:** [komponentide loetelu](../hardware/komponentide-loetelu.md), [kokkupanekujuhend](../hardware/kokkupaneku-juhend.md), `src/Arduino_Mangulaud_v1_3_1.ino` (põhiprogramm), `media/` (korpuse ja kaane STL-failid ning fotod).
