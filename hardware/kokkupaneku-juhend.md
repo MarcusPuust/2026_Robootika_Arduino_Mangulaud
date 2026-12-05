@@ -145,6 +145,6 @@ Test: iga nupu vajutus süttib selle nupu LED ja kõlab toon.
 - [x] Breadboard'i rööpad ja GND sild on kontrollitud.
 - [x] LCD, pöördnupp, helimoodul ja kõik neli nuppu koos LED-idega töötavad testprogrammidega.
 - [x] Tervikprogramm v1.3.1 on füüsilisel mängulaual testitud ja kõik mängud töötavad.
-- [ ] Juhtmed on lõplikult kinnitatud ja kaas suletud.
+- [x] Juhtmed on lõplikult kinnitatud ja kaas suletud.
 
 Kui ühendusi muudetakse, tuleb uuendada ka skeemipildid ja see juhend.
