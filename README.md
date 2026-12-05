@@ -51,7 +51,7 @@ Mäng tuvastab ka valestardid. Võrdsete mõõdetud aegade korral on võimalik v
 | 120 Ω takisti | 4 |
 | 10 kΩ takisti | 4 |
 | Breadboard ja ühendusjuhtmed | 1 komplekt |
-| 12 V toiteadapter | 1 |
+| 9V toiteadapter | 1 |
 | 3D-prinditud korpus ja kaas | 1 komplekt |
 
 Arcade-nuppude LED-valgustust juhitakse MOSFET-ide kaudu, kuna LED-id töötavad 12 V pingega, kuid Arduino kasutab 5 V juhtsignaale.
