@@ -8,11 +8,11 @@ Projekti eesmärk on luua mitmekülgne ja kasutajasõbralik elektrooniline mäng
 
 ## Valmis mängulaud
 
-![Mängulaud pealtvaates](media/mangulaud_pealt.jpg)
+<p align="center"><img src="media/mangulaud_pealt.jpg" alt="Mängulaud pealtvaates, LCD-l peamenüü" width="480"></p>
 
-| USB- ja toitepesa | Külgvaade |
-|---|---|
-| ![USB- ja DC-pesa korpuse küljel](media/mangulaud_pordid.jpg) | ![Mängulaud külgvaates ventilatsiooniavadega](media/mangulaud_kulg.jpg) |
+| USB- ja toitepesa | Külgvaade | Külgvaade LCD poolt |
+|---|---|---|
+| <img src="media/mangulaud_pordid.jpg" alt="USB- ja DC-pesa korpuse küljel" width="260"> | <img src="media/mangulaud_kulg.jpg" alt="Mängulaud külgvaates ventilatsiooniavadega" width="260"> | <img src="media/mangulaud_kulg_2.jpg" alt="Mängulaud külgvaates LCD poolt" width="260"> |
 
 ## Mängurežiimid
 
