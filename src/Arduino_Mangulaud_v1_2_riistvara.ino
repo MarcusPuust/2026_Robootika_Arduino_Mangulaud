@@ -1,14 +1,21 @@
 /*
-  Arduino Mangulaud v1.2 - Fuusilise prototüübi seadistus - IFI6203.DT Robootika
+  Arduino Mangulaud v1.2 - riistvara 2026-12-05 - IFI6203.DT Robootika
   Simon Says v1 + Reaction Solo v2 + Reaction Multiplayer v1.
 
   Arduino Uno R3: nupud D2-D5 (INPUT_PULLUP), LED D6-D9,
   KY-006 D10, KY-040 CLK D12 / DT D11 / SW A1,
   LCD 20x4 I2C SDA A4 / SCL A5, aadress 0x27.
   Teek: LiquidCrystal_I2C (lcd.init() ja lcd.backlight()).
-  LED D6-D9 juhib MOSFET-gate sisendeid, MITTE 12 V LED-e otse.
-  Kontrolli 2N7000/BS170 eri viikude jarjestust ja 12V toidet.
-  KY-006 mooduli S/-/keskmise viigu tegelik talitlus tuleb ule moota.
+  LED D6-D9 juhib IRLZ44N MOSFET-gate sisendeid, MITTE 12 V LED-e otse.
+  Kasutatud MOSFET: 4 x IRLZ44N (N-kanal, TO-220, G-D-S
+  esikylje poolt vaadates, jalad all); 120 ohm gate jadatakisti ja
+  10k ohm gate->GND allatombetakisti iga LED-i jaoks.
+  KY-006 mooduli tootavas katselises yhenduses:
+    plaadi 'S' -> D10; keskmine '+' -> 5V; plaadi '-' -> GND.
+  12V LED+: VIN-i kaudu 12V sisendtoite roobas; LED- -> MOSFET Drain,
+  Source -> GND. VIN EI OLE reguleeritud 12V valjund.
+  LED-moodulite voolupiiramine ja koormuse sobivus kontrollida.
+  Fuusilise prototyybi kogu manguloogika pole veel loplikult testitud.
 
   KY-040: keera = vali, lyhike vajutus = kinnita,
   pikk vajutus (2 s) menyyus = tagasi, mangus = taaskaivita,
@@ -21,6 +28,10 @@
 #include <stdint.h>
 
 // 1. YHINE RIISTVARA JA AJASTUS
+// Fyysiline paigutus: 1 kollane YV, 2 roheline YP,
+//                    3 sinine AV, 4 punane AP.
+// NB! Pin mapping on identne eelneva v1.2-ga; allpool muutub vaid
+// riistvara kommentaar, mitte mangu ajastus ega olekumasin.
 const byte COUNT = 4;
 const byte BUTTON_PINS[COUNT] = {2, 3, 4, 5};
 const byte LED_PINS[COUNT] = {6, 7, 8, 9};
