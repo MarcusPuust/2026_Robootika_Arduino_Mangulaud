@@ -1,3 +1,7 @@
 # macOS
 .DS_Store
 **/.DS_Store
+
+# Telefoni originaalfotod (sisaldavad GPS-asukohta)
+media/IMG_*
+*.HEIC
